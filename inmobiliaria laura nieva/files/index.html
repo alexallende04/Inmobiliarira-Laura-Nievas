@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laura Nievas Propiedades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 100 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="50%" stop-color="#c8d8f0"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Chimenea: doble línea -->
+          <rect x="61" y="8"  width="11" height="16" stroke="rgba(255,255,255,0.35)" stroke-width="4.5" stroke-linejoin="miter"/>
+          <rect x="62.5" y="9.5" width="8"  height="13" stroke="url(#glowGrad)" stroke-width="2" stroke-linejoin="miter"/>
+
+          <!-- Techo: línea exterior (sombra/profundidad) -->
+          <polyline points="4,46 50,6 96,46" stroke="rgba(255,255,255,0.3)" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <!-- Techo: línea interior (blanca brillante) -->
+          <polyline points="9,46 50,11 91,46" stroke="url(#glowGrad)" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+
+          <!-- Paredes: línea exterior -->
+          <rect x="12" y="46" width="76" height="44" stroke="rgba(255,255,255,0.3)" stroke-width="5" stroke-linejoin="miter"/>
+          <!-- Paredes: línea interior brillante -->
+          <rect x="14.5" y="48.5" width="71" height="39" stroke="url(#glowGrad)" stroke-width="2" stroke-linejoin="miter"/>
+
+          <!-- Letra L — trazo exterior -->
+          <polyline points="23,56 23,82 39,82" stroke="rgba(255,255,255,0.3)" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <!-- Letra L — trazo interior brillante -->
+          <polyline points="25.5,58.5 25.5,79.5 36.5,79.5" stroke="url(#glowGrad)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+
+          <!-- Letra N — trazo exterior -->
+          <polyline points="45,82 45,56 65,82 65,56" stroke="rgba(255,255,255,0.3)" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <!-- Letra N — trazo interior brillante -->
+          <polyline points="47.5,79.5 47.5,58.5 62.5,79.5 62.5,58.5" stroke="url(#glowGrad)" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <div class="logo-text">
+          <span class="logo-name">Laura Nievas</span>
+          <span class="logo-sub">Corredora Inmobiliaria</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#propiedades">Propiedades</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="inicio">
+    <div class="header-deco"></div>
+    <div class="header-deco2"></div>
+    <div class="header-inner">
+      <h1>Encontrá tu <em>próximo hogar</em></h1>
+      <p class="tagline">Propiedades seleccionadas en Córdoba. Contacto directo con la vendedora, sin intermediarios.</p>
+    </div>
+  </header>
+
+  <!-- CONTROLES DE FILTRO Y BÚSQUEDA -->
+  <div class="controls">
+    <div class="controls-inner">
+      <input type="text" id="search-input" placeholder="Buscar por título o ubicación..." />
+      <div class="filters">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="venta">Venta</button>
+        <button class="filter-btn" data-filter="alquiler">Alquiler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN PRINCIPAL -->
+  <main id="propiedades">
+    <div class="section-label">
+      <span>Publicaciones</span>
+      <div class="badge-count" id="badge-count">0 propiedades</div>
+    </div>
+
+    <!-- Las tarjetas se generan desde script.js -->
+    <div class="grid" id="properties-grid">
+      <!-- JS inserta las cards acá -->
+    </div>
+
+    <!-- Mensaje cuando no hay resultados -->
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <p>😕 No se encontraron propiedades con esos filtros.</p>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer>
+    &copy; 2025 <strong>Laura Nievas Propiedades</strong> · Todos los derechos reservados · Córdoba, Argentina
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
