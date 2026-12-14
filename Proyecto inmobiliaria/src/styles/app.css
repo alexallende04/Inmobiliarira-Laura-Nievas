@@ -533,6 +533,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-inline-size: 0;
 }
 
 .filter-field label {
@@ -546,6 +547,16 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  
+}
+.filter-field > label,
+.filter-label-row {
+  min-block-size: 26px;
+  display: flex;
+  align-items: center;
+}
+.filter-field--range input {
+  min-inline-size: 0;
 }
 
 .currency-inline-select {
