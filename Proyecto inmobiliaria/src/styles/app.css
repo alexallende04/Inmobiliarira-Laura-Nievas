@@ -527,6 +527,7 @@ select {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.75rem 1rem;
+  align-items: stretch;
 }
 
 .filter-field {
@@ -535,10 +536,21 @@ select {
   gap: 0.3rem;
 }
 
+.filters-grid .filter-field {
+  justify-content: space-between;
+}
+
 .filter-field label {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-secondary);
+}
+
+.filters-grid .filter-field > label,
+.filters-grid .filter-label-row {
+  min-block-size: 26px;
+  display: flex;
+  align-items: center;
 }
 
 .filter-label-row {
@@ -560,8 +572,9 @@ select {
 .filter-field select:not(.currency-inline-select),
 .filter-field input {
   inline-size: 100%;
-  min-block-size: 42px;
-  padding: 0.45rem 0.65rem;
+  block-size: 44px;
+  min-block-size: 44px;
+  padding: 0 0.65rem;
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   background: #ffffff;
