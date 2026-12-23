@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Sparkles } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { FilterBar } from './components/FilterBar';
+import { Footer } from './components/Footer';
 import { PropertyCard } from './components/PropertyCard';
 import { PropertyDetailModal } from './components/PropertyDetailModal';
 import { PropertyMap } from './components/PropertyMap';
@@ -384,6 +385,8 @@ export function App() {
             </section>
           )}
         </main>
+
+        <Footer onSelectTab={handleChangeTab} />
       </div>
 
       <PropertyDetailModal
