@@ -56,9 +56,9 @@ export function Footer({ onSelectTab }: FooterProps) {
           <div className="footer-col">
             <h3 className="footer-heading">Contacto</h3>
             <address className="footer-address-block">
-              <a href="mailto:lauranievasinmb@gmail.com" className="footer-link-row">
+              <a href="mailto:allendealex801@gmail.com" className="footer-link-row">
                 <Mail size={16} aria-hidden="true" />
-                <span>lauranievasinmb@gmail.com</span>
+                <span>allendealex801@gmail.com</span>
               </a>
               <a href="tel:+5493513589202" className="footer-link-row">
                 <Phone size={16} aria-hidden="true" />
