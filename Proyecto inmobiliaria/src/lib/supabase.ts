@@ -9,5 +9,10 @@ export const isSupabaseConfigured =
   !supabaseUrl.includes('tu-proyecto.supabase.co');
 
 export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        // Persistir la sesión solo en la pestaña actual para que se cierre al cerrarla.
+        storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+      },
+    })
   : null;
