@@ -56,7 +56,14 @@ export function Footer({ onSelectTab }: FooterProps) {
           <div className="footer-col">
             <h3 className="footer-heading">Contacto</h3>
             <address className="footer-address-block">
-              <a href="mailto:allendealex801@gmail.com" className="footer-link-row">
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                  'allendealex801@gmail.com'
+                )}&su=${encodeURIComponent('Consulta desde la web')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-link-row"
+              >
                 <Mail size={16} aria-hidden="true" />
                 <span>allendealex801@gmail.com</span>
               </a>
