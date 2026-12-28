@@ -2,6 +2,7 @@ import { Camera, ChevronRight, Heart } from 'lucide-react';
 import type { Property } from '../types/property';
 import { formatCardPrice, formatPropertyTypeLabel } from '../utils/filterProperties';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { PropertyImageCarousel } from './PropertyImageCarousel';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface PropertyCardProps {
@@ -23,6 +24,9 @@ export function PropertyCard({
   const typeLabel = formatPropertyTypeLabel(property.type);
   const priceText = formatCardPrice(property.price, property.currency, property.operation);
   const whatsappUrl = buildWhatsAppUrl(property);
+  const galleryImages =
+    property.images && property.images.length > 0 ? property.images : [property.imageUrl];
+  const displayPhotoCount = Math.max(property.photoCount, galleryImages.length);
 
   return (
     <article
@@ -31,10 +35,10 @@ export function PropertyCard({
     >
       {/* Media region */}
       <div className="property-card-media">
-        <img
-          src={property.imageUrl}
-          alt={`${operationLabel} – ${property.title} en ${property.neighborhood}`}
-          loading="lazy"
+        <PropertyImageCarousel
+          images={galleryImages}
+          altBase={`${operationLabel} – ${property.title} en ${property.neighborhood}`}
+          variant="card"
         />
 
         <span
@@ -69,11 +73,11 @@ export function PropertyCard({
             </button>
             <span
               className="media-icon-badge"
-              aria-label={`${property.photoCount} fotos disponibles`}
-              title={`${property.photoCount} fotos`}
+              aria-label={`${displayPhotoCount} fotos disponibles`}
+              title={`${displayPhotoCount} fotos`}
             >
               <Camera size={16} aria-hidden="true" />
-              <span className="photo-count">{property.photoCount}</span>
+              <span className="photo-count">{displayPhotoCount}</span>
             </span>
           </div>
         </div>

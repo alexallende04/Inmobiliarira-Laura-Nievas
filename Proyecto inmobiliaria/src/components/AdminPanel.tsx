@@ -8,8 +8,10 @@ import {
   Pencil,
   Plus,
   Sparkles,
+  Star,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -29,6 +31,8 @@ interface AdminPanelProps {
   onBackToSite: () => void;
 }
 
+const MAX_PROPERTY_IMAGES = 10;
+
 const EMPTY_FORM: PropertyInput = {
   title: '',
   operation: 'venta',
@@ -43,6 +47,7 @@ const EMPTY_FORM: PropertyInput = {
   areaM2: 65,
   photoCount: 1,
   imageUrl: '/images/prop-depto-moderno.svg',
+  images: [],
   lat: -31.4167,
   lng: -64.1833,
   isWeeklyOpportunity: false,
@@ -61,6 +66,8 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<PropertyInput>(EMPTY_FORM);
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [manualLocationPin, setManualLocationPin] = useState(false);
   const [featuresText, setFeaturesText] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -108,11 +115,20 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
   const startCreate = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setImageUrlInput('');
+    setManualLocationPin(false);
     setFeaturesText('');
     setFeedback(null);
   };
 
   const startEdit = (property: Property) => {
+    const existingImages =
+      property.images && property.images.length > 0
+        ? property.images
+        : property.imageUrl
+          ? [property.imageUrl]
+          : [];
+
     setEditingId(property.id);
     setForm({
       title: property.title,
@@ -126,8 +142,9 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
       bedrooms: property.bedrooms,
       bathrooms: property.bathrooms,
       areaM2: property.areaM2,
-      photoCount: property.photoCount,
-      imageUrl: property.imageUrl,
+      photoCount: existingImages.length || property.photoCount,
+      imageUrl: existingImages[0] ?? property.imageUrl,
+      images: existingImages,
       lat: property.lat,
       lng: property.lng,
       isWeeklyOpportunity: property.isWeeklyOpportunity,
@@ -135,29 +152,117 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
       description: property.description ?? '',
       features: property.features ?? [],
     });
+    setImageUrlInput('');
+    setManualLocationPin(true);
     setFeaturesText((property.features ?? []).join(', '));
     setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const currentImages = form.images ?? [];
 
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (selectedFiles.length === 0) return;
+
+    const remainingSlots = MAX_PROPERTY_IMAGES - currentImages.length;
+    if (remainingSlots <= 0) {
+      setFeedback({
+        type: 'error',
+        text: `Ya alcanzaste el máximo de ${MAX_PROPERTY_IMAGES} imágenes por publicación.`,
+      });
+      return;
+    }
+
+    const filesToUpload = selectedFiles.slice(0, remainingSlots);
     setUploadingImage(true);
     setFeedback(null);
+
     try {
-      const publicUrl = await uploadPropertyImage(file);
-      setForm((prev) => ({ ...prev, imageUrl: publicUrl }));
-      setFeedback({ type: 'ok', text: 'Imagen subida correctamente.' });
+      const uploadedUrls = await Promise.all(
+        filesToUpload.map((file) => uploadPropertyImage(file))
+      );
+
+      setForm((prev) => {
+        const nextImages = [...(prev.images ?? []), ...uploadedUrls].slice(0, MAX_PROPERTY_IMAGES);
+        return {
+          ...prev,
+          images: nextImages,
+          imageUrl: nextImages[0] ?? prev.imageUrl,
+          photoCount: nextImages.length || 1,
+        };
+      });
+
+      const skipped = selectedFiles.length - filesToUpload.length;
+      setFeedback({
+        type: 'ok',
+        text:
+          skipped > 0
+            ? `Se subieron ${uploadedUrls.length} imágenes (máximo ${MAX_PROPERTY_IMAGES} en total).`
+            : uploadedUrls.length === 1
+              ? 'Imagen subida correctamente.'
+              : `${uploadedUrls.length} imágenes subidas correctamente.`,
+      });
     } catch (error) {
       setFeedback({
         type: 'error',
-        text: error instanceof Error ? error.message : 'No se pudo subir la imagen.',
+        text: error instanceof Error ? error.message : 'No se pudieron subir las imágenes.',
       });
     } finally {
       setUploadingImage(false);
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const cleanUrl = imageUrlInput.trim();
+    if (!cleanUrl) return;
+    if (currentImages.length >= MAX_PROPERTY_IMAGES) {
+      setFeedback({
+        type: 'error',
+        text: `Máximo ${MAX_PROPERTY_IMAGES} imágenes por publicación.`,
+      });
+      return;
+    }
+
+    setForm((prev) => {
+      const nextImages = [...(prev.images ?? []), cleanUrl].slice(0, MAX_PROPERTY_IMAGES);
+      return {
+        ...prev,
+        images: nextImages,
+        imageUrl: nextImages[0] ?? prev.imageUrl,
+        photoCount: nextImages.length || 1,
+      };
+    });
+    setImageUrlInput('');
+    setFeedback(null);
+  };
+
+  const handleRemoveImage = (indexToRemove: number) => {
+    setForm((prev) => {
+      const nextImages = (prev.images ?? []).filter((_, idx) => idx !== indexToRemove);
+      return {
+        ...prev,
+        images: nextImages,
+        imageUrl: nextImages[0] ?? '/images/prop-depto-moderno.svg',
+        photoCount: nextImages.length || 1,
+      };
+    });
+  };
+
+  const handleMakeCoverImage = (indexToPromote: number) => {
+    if (indexToPromote === 0) return;
+    setForm((prev) => {
+      const list = [...(prev.images ?? [])];
+      const [chosen] = list.splice(indexToPromote, 1);
+      if (!chosen) return prev;
+      const nextImages = [chosen, ...list];
+      return {
+        ...prev,
+        images: nextImages,
+        imageUrl: nextImages[0],
+      };
+    });
   };
 
   const handleSaveProperty = async (event: React.FormEvent) => {
@@ -501,31 +606,81 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
                   </label>
                 </div>
 
-                {/* Imagen */}
+                {/* Imágenes (hasta 10) */}
                 <div className="admin-form-row">
                   <div className="filter-field">
-                    <label htmlFor="prop-image-file">Foto principal</label>
+                    <label htmlFor="prop-image-file">
+                      Fotos de la propiedad ({currentImages.length}/{MAX_PROPERTY_IMAGES})
+                    </label>
                     <div className="admin-upload-row">
                       <label className="admin-upload-btn" htmlFor="prop-image-file">
                         <Upload size={16} aria-hidden="true" />
-                        {uploadingImage ? 'Subiendo...' : 'Subir foto desde PC/celular'}
+                        {uploadingImage
+                          ? 'Subiendo...'
+                          : `Subir fotos (hasta ${MAX_PROPERTY_IMAGES})`}
                       </label>
                       <input
                         id="prop-image-file"
                         type="file"
                         accept="image/*"
+                        multiple
                         className="visually-hidden"
                         onChange={handleImageUpload}
-                        disabled={uploadingImage}
+                        disabled={uploadingImage || currentImages.length >= MAX_PROPERTY_IMAGES}
                       />
-                      <input
-                        type="url"
-                        aria-label="O pegá la URL de la imagen"
-                        value={form.imageUrl}
-                        onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                        placeholder="https://..."
-                      />
+                      <div className="admin-url-add-group">
+                        <input
+                          type="url"
+                          aria-label="O pegá la URL de una imagen"
+                          value={imageUrlInput}
+                          onChange={(e) => setImageUrlInput(e.target.value)}
+                          placeholder="O pegá URL de imagen (https://...)"
+                          disabled={currentImages.length >= MAX_PROPERTY_IMAGES}
+                        />
+                        <button
+                          type="button"
+                          className="admin-url-add-btn"
+                          onClick={handleAddImageUrl}
+                          disabled={
+                            !imageUrlInput.trim() || currentImages.length >= MAX_PROPERTY_IMAGES
+                          }
+                        >
+                          Agregar
+                        </button>
+                      </div>
                     </div>
+
+                    {currentImages.length > 0 && (
+                      <ul className="admin-images-grid" aria-label="Fotos cargadas">
+                        {currentImages.map((imgUrl, index) => (
+                          <li key={`${imgUrl}-${index}`} className="admin-image-thumb-card">
+                            <img src={imgUrl} alt={`Foto ${index + 1}`} />
+                            {index === 0 ? (
+                              <span className="admin-cover-badge">Portada</span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="admin-cover-set-btn"
+                                title="Usar como portada"
+                                aria-label={`Usar foto ${index + 1} como portada`}
+                                onClick={() => handleMakeCoverImage(index)}
+                              >
+                                <Star size={12} aria-hidden="true" />
+                                Portada
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="admin-image-remove-btn"
+                              aria-label={`Quitar foto ${index + 1}`}
+                              onClick={() => handleRemoveImage(index)}
+                            >
+                              <X size={13} aria-hidden="true" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
 
@@ -557,7 +712,16 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
                 <AdminLocationPicker
                   lat={form.lat}
                   lng={form.lng}
-                  onChange={(lat, lng) => setForm((prev) => ({ ...prev, lat, lng }))}
+                  address={form.address}
+                  neighborhood={form.neighborhood}
+                  city={form.city}
+                  manualPin={manualLocationPin}
+                  onChange={(lat, lng, source) => {
+                    if (source === 'manual' || source === 'google-maps') {
+                      setManualLocationPin(true);
+                    }
+                    setForm((prev) => ({ ...prev, lat, lng }));
+                  }}
                 />
 
                 <div className="admin-form-actions">

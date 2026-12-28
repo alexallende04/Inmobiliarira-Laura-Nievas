@@ -18,6 +18,7 @@ export interface Property {
   areaM2: number;
   photoCount: number;
   imageUrl: string;
+  images?: string[];
   lat: number;
   lng: number;
   isWeeklyOpportunity: boolean;

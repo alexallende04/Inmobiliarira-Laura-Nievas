@@ -17,6 +17,7 @@ interface PropertyRow {
   area_m2: number;
   photo_count: number;
   image_url: string;
+  images?: string[] | null;
   lat: number;
   lng: number;
   is_weekly_opportunity: boolean;
@@ -28,6 +29,13 @@ interface PropertyRow {
 export type PropertyInput = Omit<Property, 'id'>;
 
 function mapRowToProperty(row: PropertyRow): Property {
+  const normalizedImages =
+    Array.isArray(row.images) && row.images.length > 0
+      ? row.images.filter((url) => typeof url === 'string' && url.trim() !== '')
+      : row.image_url
+        ? [row.image_url]
+        : ['/images/prop-alta-cordoba.svg'];
+
   return {
     id: row.id,
     title: row.title,
@@ -41,8 +49,9 @@ function mapRowToProperty(row: PropertyRow): Property {
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     areaM2: Number(row.area_m2),
-    photoCount: Number(row.photo_count ?? 1),
-    imageUrl: row.image_url,
+    photoCount: Math.max(normalizedImages.length, Number(row.photo_count ?? 1)),
+    imageUrl: normalizedImages[0] ?? row.image_url,
+    images: normalizedImages,
     lat: Number(row.lat),
     lng: Number(row.lng),
     isWeeklyOpportunity: Boolean(row.is_weekly_opportunity),
@@ -53,6 +62,15 @@ function mapRowToProperty(row: PropertyRow): Property {
 }
 
 function mapInputToRow(input: PropertyInput) {
+  const normalizedImages = (
+    input.images && input.images.length > 0 ? input.images : [input.imageUrl]
+  )
+    .map((url) => url.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  const finalImages =
+    normalizedImages.length > 0 ? normalizedImages : ['/images/prop-alta-cordoba.svg'];
+
   return {
     title: input.title.trim(),
     operation: input.operation,
@@ -65,8 +83,9 @@ function mapInputToRow(input: PropertyInput) {
     bedrooms: input.type === 'terreno' ? null : input.bedrooms,
     bathrooms: input.type === 'terreno' ? null : input.bathrooms,
     area_m2: input.areaM2,
-    photo_count: input.photoCount || 1,
-    image_url: input.imageUrl.trim() || '/images/prop-alta-cordoba.svg',
+    photo_count: finalImages.length,
+    image_url: finalImages[0],
+    images: finalImages,
     lat: input.lat,
     lng: input.lng,
     is_weekly_opportunity: input.isWeeklyOpportunity,

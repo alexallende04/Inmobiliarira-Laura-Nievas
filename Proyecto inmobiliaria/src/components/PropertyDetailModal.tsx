@@ -13,6 +13,7 @@ import {
 import type { Property } from '../types/property';
 import { formatPrice, formatPropertyTypeLabel } from '../utils/filterProperties';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { PropertyImageCarousel } from './PropertyImageCarousel';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface PropertyDetailModalProps {
@@ -57,6 +58,9 @@ export function PropertyDetailModal({
   const typeLabel = formatPropertyTypeLabel(property.type);
   const formattedPrice = formatPrice(property.price, property.currency, property.operation);
   const whatsappUrl = buildWhatsAppUrl(property);
+  const galleryImages =
+    property.images && property.images.length > 0 ? property.images : [property.imageUrl];
+  const displayPhotoCount = Math.max(property.photoCount, galleryImages.length);
 
   return (
     <dialog
@@ -116,13 +120,14 @@ export function PropertyDetailModal({
         <div className="detail-modal-body">
           <div className="detail-media-column">
             <div className="detail-image-frame">
-              <img
-                src={property.imageUrl}
-                alt={`${operationLabel} – ${property.title} en ${property.neighborhood}`}
+              <PropertyImageCarousel
+                images={galleryImages}
+                altBase={`${operationLabel} – ${property.title} en ${property.neighborhood}`}
+                variant="detail"
               />
               <span className="detail-photo-pill">
                 <Camera size={15} aria-hidden="true" />
-                {property.photoCount} fotos
+                {displayPhotoCount} {displayPhotoCount === 1 ? 'foto' : 'fotos'}
               </span>
             </div>
 

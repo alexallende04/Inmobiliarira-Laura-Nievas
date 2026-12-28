@@ -19,6 +19,7 @@ create table if not exists public.properties (
   area_m2 integer not null check (area_m2 > 0),
   photo_count integer not null default 1,
   image_url text not null,
+  images text[] not null default '{}',
   lat double precision not null,
   lng double precision not null,
   is_weekly_opportunity boolean not null default false,
