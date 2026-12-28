@@ -7,7 +7,7 @@ interface FooterProps {
   onSelectTab: (tab: ActiveTab) => void;
 }
 
-const SERVICES = ['Ventas', 'Alquileres', 'Tasaciones', 'Gestora'] as const;
+const SERVICES = ['Ventas', 'Alquileres', 'Tasaciones', 'Gestorias'] as const;
 
 export function Footer({ onSelectTab }: FooterProps) {
   const handleNavigate = (tab: ActiveTab) => {
