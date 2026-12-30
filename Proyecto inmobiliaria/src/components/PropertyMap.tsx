@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { ChevronLeft, ChevronRight, Eye, Maximize2, Minimize2 } from 'lucide-react';
 import type { Property } from '../types/property';
 import { formatCardPrice, formatPropertyTypeLabel } from '../utils/filterProperties';
+import { sanitizeImageUrl } from '../utils/urlSafety';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 interface PropertyMapProps {
@@ -58,7 +59,7 @@ function buildPopupHtml(property: Property): string {
   return `
     <div class="map-popup-card">
       <div class="map-popup-media">
-        <img src="${escapeHtml(property.imageUrl)}" alt="${escapeHtml(property.title)}" />
+        <img src="${escapeHtml(sanitizeImageUrl(property.imageUrl))}" alt="${escapeHtml(property.title)}" />
         <span class="map-popup-badge map-popup-badge--${property.operation}">${op}</span>
         <span class="map-popup-price">${escapeHtml(price)}${property.currency === 'USD' ? ' USD' : ''}</span>
       </div>

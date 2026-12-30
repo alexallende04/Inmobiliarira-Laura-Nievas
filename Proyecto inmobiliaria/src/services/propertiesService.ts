@@ -1,6 +1,7 @@
 import { PROPERTIES } from '../data/properties';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Currency, OperationType, Property, PropertyType } from '../types/property';
+import { isSafeImageUrl, sanitizeImageUrl } from '../utils/urlSafety';
 
 interface PropertyRow {
   id: string;
@@ -31,10 +32,13 @@ export type PropertyInput = Omit<Property, 'id'>;
 function mapRowToProperty(row: PropertyRow): Property {
   const normalizedImages =
     Array.isArray(row.images) && row.images.length > 0
-      ? row.images.filter((url) => typeof url === 'string' && url.trim() !== '')
-      : row.image_url
-        ? [row.image_url]
+      ? row.images.filter((url) => typeof url === 'string' && isSafeImageUrl(url)).map((u) => u.trim())
+      : isSafeImageUrl(row.image_url)
+        ? [row.image_url.trim()]
         : ['/images/prop-alta-cordoba.svg'];
+
+  const safeImages =
+    normalizedImages.length > 0 ? normalizedImages : ['/images/prop-alta-cordoba.svg'];
 
   return {
     id: row.id,
@@ -49,9 +53,9 @@ function mapRowToProperty(row: PropertyRow): Property {
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     areaM2: Number(row.area_m2),
-    photoCount: Math.max(normalizedImages.length, Number(row.photo_count ?? 1)),
-    imageUrl: normalizedImages[0] ?? row.image_url,
-    images: normalizedImages,
+    photoCount: Math.max(safeImages.length, Number(row.photo_count ?? 1)),
+    imageUrl: safeImages[0],
+    images: safeImages,
     lat: Number(row.lat),
     lng: Number(row.lng),
     isWeeklyOpportunity: Boolean(row.is_weekly_opportunity),
@@ -65,11 +69,13 @@ function mapInputToRow(input: PropertyInput) {
   const normalizedImages = (
     input.images && input.images.length > 0 ? input.images : [input.imageUrl]
   )
+    .filter((url) => isSafeImageUrl(url))
     .map((url) => url.trim())
-    .filter(Boolean)
     .slice(0, 10);
   const finalImages =
-    normalizedImages.length > 0 ? normalizedImages : ['/images/prop-alta-cordoba.svg'];
+    normalizedImages.length > 0
+      ? normalizedImages
+      : [sanitizeImageUrl(input.imageUrl)];
 
   return {
     title: input.title.trim(),

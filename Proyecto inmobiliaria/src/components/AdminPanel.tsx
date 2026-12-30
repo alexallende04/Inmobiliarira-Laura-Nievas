@@ -23,6 +23,7 @@ import {
 } from '../services/propertiesService';
 import type { Currency, OperationType, Property, PropertyType } from '../types/property';
 import { formatPrice, formatPropertyTypeLabel } from '../utils/filterProperties';
+import { isSafeImageUrl } from '../utils/urlSafety';
 import { AdminLocationPicker } from './AdminLocationPicker';
 
 interface AdminPanelProps {
@@ -217,6 +218,13 @@ export function AdminPanel({ properties, onRefresh, onBackToSite }: AdminPanelPr
   const handleAddImageUrl = () => {
     const cleanUrl = imageUrlInput.trim();
     if (!cleanUrl) return;
+    if (!isSafeImageUrl(cleanUrl)) {
+      setFeedback({
+        type: 'error',
+        text: 'La URL de la imagen debe comenzar con https://, http:// o /.',
+      });
+      return;
+    }
     if (currentImages.length >= MAX_PROPERTY_IMAGES) {
       setFeedback({
         type: 'error',
